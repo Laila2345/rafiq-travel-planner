@@ -313,38 +313,6 @@ We welcome contributions to the Rafiq platform! Please see our [Contributing Gui
 
 This project is licensed under the [MIT License](LICENSE) - see the LICENSE file for details.
 
-## 📞 Support
-
-For support and questions:
-- **Email**: support@rafiq-platform.com
-- **Documentation**: [docs.rafiq-platform.com](https://docs.rafiq-platform.com)
-- **Issues**: [GitHub Issues](https://github.com/rafiq-platform/issues)
-
-## 🗺️ Roadmap
-
-### Phase 1 (Current)
-- ✅ Core agent system implementation
-- ✅ Basic user interface
-- ✅ LLM integration
-- ✅ Web scraping capabilities
-
-### Phase 2 (Q2 2024)
-- 🔄 Advanced personalization algorithms
-- 🔄 Mobile application
-- 🔄 Social features and sharing
-- 🔄 Integration with booking platforms
-
-### Phase 3 (Q3 2024)
-- 📋 Multi-language support
-- 📋 Advanced analytics dashboard
-- 📋 API for third-party integrations
-- 📋 Machine learning model improvements
-
-### Phase 4 (Q4 2024)
-- 📋 Virtual reality previews
-- 📋 Voice assistant integration
-- 📋 Blockchain-based booking verification
-- 📋 Advanced AI features
 
 ---
 
