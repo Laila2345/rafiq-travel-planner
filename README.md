@@ -10,7 +10,7 @@ To revolutionize travel planning by providing users with AI-generated, comprehen
 
 ## 🏗️ System Architecture
 
-![Rafiq Architecture](./assets/Screenshot_29-6-2025_134716_www.canva.com.jpeg)
+![Rafiq Architecture](./assets/image.png)
 
 ### Architecture Overview
 
