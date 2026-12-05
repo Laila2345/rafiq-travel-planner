@@ -6,10 +6,24 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
 import { Separator } from "@/components/ui/separator"
-import { ArrowLeft, MapPin, Send, Bot, User, Calendar, Utensils, Car, Hotel, Trophy } from "lucide-react"
+import {
+  AlertCircle,
+  ArrowLeft,
+  MapPin,
+  Send,
+  Bot,
+  User,
+  Calendar,
+  Utensils,
+  Car,
+  Hotel,
+  Trophy,
+  Wallet,
+} from "lucide-react"
 import { useTripContext } from "@/contexts/trip-context"
 import Link from "next/link"
 import { AuthGuard } from "@/components/auth-guard"
+import { generatePlan, sendChatMessage, type TripPlan } from "@/lib/api"
 
 interface Message {
   id: string
@@ -18,117 +32,105 @@ interface Message {
   timestamp: Date
 }
 
+// Example plan shown when the planning API (backend/) is not running.
+const DEMO_PLAN: TripPlan = {
+  destination: "Morocco Football Tournament",
+  duration: "4 days",
+  totalBudget: "$1,200",
+  selectedMatches: [
+    { match: "Morocco vs Spain", date: "March 15", venue: "Stade Mohammed V, Casablanca", time: "20:00" },
+    { match: "Brazil vs Argentina", date: "March 18", venue: "Grand Stade de Marrakech, Marrakech", time: "20:00" },
+  ],
+  itinerary: [
+    {
+      day: 1,
+      date: "March 14",
+      title: "Arrival in Casablanca",
+      activities: [
+        { time: "10:00", activity: "Arrive at Mohammed V International Airport", type: "transport", cost: 0 },
+        { time: "12:00", activity: "Check-in at Hotel Barceló Casablanca", type: "hotel", cost: 0 },
+        { time: "14:00", activity: "Lunch at Rick's Café", type: "dining", cost: 0 },
+        { time: "16:00", activity: "Explore Hassan II Mosque", type: "activity", cost: 0 },
+      ],
+    },
+    {
+      day: 2,
+      date: "March 15",
+      title: "Match Day: Morocco vs Spain",
+      activities: [
+        { time: "11:00", activity: "Visit Old Medina of Casablanca", type: "activity", cost: 0 },
+        { time: "18:00", activity: "Pre-match dinner near stadium", type: "dining", cost: 0 },
+        { time: "20:00", activity: "MATCH: Morocco vs Spain - Stade Mohammed V", type: "match", cost: 0 },
+      ],
+    },
+    {
+      day: 3,
+      date: "March 16",
+      title: "Travel to Marrakech",
+      activities: [
+        { time: "09:00", activity: "Train to Marrakech (about 2h45)", type: "transport", cost: 0 },
+        { time: "13:00", activity: "Check-in at Riad Kniza, Marrakech", type: "hotel", cost: 0 },
+        { time: "17:00", activity: "Explore Majorelle Garden", type: "activity", cost: 0 },
+      ],
+    },
+    {
+      day: 4,
+      date: "March 18",
+      title: "Match Day: Brazil vs Argentina",
+      activities: [
+        { time: "10:00", activity: "Visit Bahia Palace", type: "activity", cost: 0 },
+        { time: "20:00", activity: "MATCH: Brazil vs Argentina - Grand Stade de Marrakech", type: "match", cost: 0 },
+      ],
+    },
+  ],
+}
+
+const money = (value: number) => `$${Math.round(value).toLocaleString("en-US")}`
+
 export default function ResultsPage() {
   const { tripData } = useTripContext()
   const [isLoading, setIsLoading] = useState(true)
+  const [tripPlan, setTripPlan] = useState<TripPlan>(DEMO_PLAN)
+  const [isDemo, setIsDemo] = useState(false)
   const [messages, setMessages] = useState<Message[]>([])
   const [inputMessage, setInputMessage] = useState("")
-
-  // Mock trip plan data based on selected matches
-  const tripPlan = {
-    destination: "Morocco Football Tournament",
-    duration: "5 days",
-    totalBudget: "$1,200",
-    selectedMatches: [
-      {
-        match: "Morocco vs Spain",
-        date: "March 15",
-        venue: "Casablanca",
-        time: "20:00",
-      },
-      {
-        match: "Brazil vs Argentina",
-        date: "March 18",
-        venue: "Marrakech",
-        time: "20:00",
-      },
-    ],
-    itinerary: [
-      {
-        day: 1,
-        date: "March 14",
-        title: "Arrival in Casablanca",
-        activities: [
-          { time: "10:00 AM", activity: "Arrive at Mohammed V International Airport", type: "transport" },
-          { time: "12:00 PM", activity: "Check-in at Hotel Barceló Casablanca", type: "hotel" },
-          { time: "2:00 PM", activity: "Lunch at Rick's Café", type: "dining" },
-          { time: "4:00 PM", activity: "Explore Hassan II Mosque", type: "activity" },
-          { time: "7:00 PM", activity: "Pre-tournament dinner at La Sqala", type: "dining" },
-        ],
-      },
-      {
-        day: 2,
-        date: "March 15",
-        title: "Match Day: Morocco vs Spain",
-        activities: [
-          { time: "10:00 AM", activity: "Breakfast at hotel", type: "dining" },
-          { time: "11:00 AM", activity: "Visit Old Medina of Casablanca", type: "activity" },
-          { time: "1:00 PM", activity: "Lunch at Café Maure", type: "dining" },
-          { time: "3:00 PM", activity: "Rest and prepare for match", type: "activity" },
-          { time: "6:00 PM", activity: "Pre-match dinner near stadium", type: "dining" },
-          { time: "8:00 PM", activity: "🏆 MATCH: Morocco vs Spain - Stade Mohammed V", type: "match" },
-        ],
-      },
-      {
-        day: 3,
-        date: "March 16",
-        title: "Travel to Marrakech",
-        activities: [
-          { time: "9:00 AM", activity: "Check out and travel to Marrakech (3h drive)", type: "transport" },
-          { time: "1:00 PM", activity: "Check-in at Riad Kniza, Marrakech", type: "hotel" },
-          { time: "3:00 PM", activity: "Lunch at Jemaa el-Fnaa", type: "dining" },
-          { time: "5:00 PM", activity: "Explore Majorelle Garden", type: "activity" },
-          { time: "8:00 PM", activity: "Traditional Moroccan dinner", type: "dining" },
-        ],
-      },
-      {
-        day: 4,
-        date: "March 18",
-        title: "Match Day: Brazil vs Argentina",
-        activities: [
-          { time: "10:00 AM", activity: "Visit Bahia Palace", type: "activity" },
-          { time: "12:00 PM", activity: "Lunch at Nomad Restaurant", type: "dining" },
-          { time: "2:00 PM", activity: "Shopping in Marrakech Souks", type: "activity" },
-          { time: "4:00 PM", activity: "Rest at hotel", type: "activity" },
-          { time: "6:00 PM", activity: "Pre-match dinner", type: "dining" },
-          { time: "8:00 PM", activity: "🏆 MATCH: Brazil vs Argentina - Grand Stade de Marrakech", type: "match" },
-        ],
-      },
-    ],
-  }
+  const [isSending, setIsSending] = useState(false)
 
   useEffect(() => {
-    // Simulate AI processing
-    const timer = setTimeout(() => {
-      setIsLoading(false)
-    }, 3000)
-
-    return () => clearTimeout(timer)
-  }, [])
-
-  const handleSendMessage = () => {
-    if (!inputMessage.trim()) return
-
-    const userMessage: Message = {
-      id: Date.now().toString(),
-      type: "user",
-      content: inputMessage,
-      timestamp: new Date(),
+    let cancelled = false
+    generatePlan(tripData)
+      .then((plan) => {
+        if (!cancelled) setTripPlan(plan)
+      })
+      .catch(() => {
+        if (!cancelled) setIsDemo(true)
+      })
+      .finally(() => {
+        if (!cancelled) setIsLoading(false)
+      })
+    return () => {
+      cancelled = true
     }
+  }, [tripData])
 
-    setMessages((prev) => [...prev, userMessage])
+  const handleSendMessage = async () => {
+    const text = inputMessage.trim()
+    if (!text || isSending) return
+
+    setMessages((prev) => [...prev, { id: Date.now().toString(), type: "user", content: text, timestamp: new Date() }])
     setInputMessage("")
+    setIsSending(true)
 
-    // Simulate AI response
-    setTimeout(() => {
-      const aiMessage: Message = {
-        id: (Date.now() + 1).toString(),
-        type: "ai",
-        content: `I understand you'd like to modify your tournament trip plan. Based on your request "${inputMessage}", I can help you adjust your itinerary around your selected matches. Would you like me to suggest different activities, change restaurants, modify travel between cities, or adjust your schedule?`,
-        timestamp: new Date(),
-      }
-      setMessages((prev) => [...prev, aiMessage])
-    }, 1000)
+    let reply: string
+    try {
+      reply = isDemo
+        ? "The planning service is offline, so I can't answer right now. Start the backend and generate your plan again."
+        : (await sendChatMessage(text, tripPlan)).reply
+    } catch {
+      reply = "Sorry, I couldn't reach the planning service. Please try again in a moment."
+    }
+    setMessages((prev) => [...prev, { id: (Date.now() + 1).toString(), type: "ai", content: reply, timestamp: new Date() }])
+    setIsSending(false)
   }
 
   const getActivityIcon = (type: string) => {
@@ -170,7 +172,7 @@ export default function ResultsPage() {
           <CardContent className="p-8 text-center">
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
             <h3 className="text-lg font-semibold mb-2">Creating Your Tournament Experience</h3>
-            <p className="text-gray-600">Our AI is crafting the perfect itinerary around your selected matches...</p>
+            <p className="text-gray-600">Our agents are planning transport, hotels, activities and budget...</p>
           </CardContent>
         </Card>
       </div>
@@ -192,6 +194,13 @@ export default function ResultsPage() {
             <div className="text-sm text-gray-600">Step 5 of 5</div>
           </div>
 
+          {isDemo && (
+            <div className="max-w-6xl mx-auto mb-6 flex items-center gap-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-800">
+              <AlertCircle className="w-4 h-4" />
+              Demo mode: the planning API is not reachable, so an example plan is shown instead of your own.
+            </div>
+          )}
+
           <div className="max-w-6xl mx-auto grid lg:grid-cols-3 gap-8">
             {/* Trip Plan */}
             <div className="lg:col-span-2 space-y-6">
@@ -209,11 +218,55 @@ export default function ResultsPage() {
                     </div>
                     <div className="text-right">
                       <div className="text-2xl font-bold text-green-600">{tripPlan.totalBudget}</div>
-                      <div className="text-sm text-gray-600">Total Budget</div>
+                      <div className="text-sm text-gray-600">Estimated total</div>
                     </div>
                   </div>
+                  {tripPlan.summary && <p className="mt-4 text-gray-700">{tripPlan.summary}</p>}
                 </CardHeader>
               </Card>
+
+              {/* Budget breakdown from the budget optimizer agent */}
+              {tripPlan.budget && (
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center">
+                      <Wallet className="w-5 h-5 mr-2 text-green-600" />
+                      Budget Breakdown
+                      <Badge className={`ml-3 ${tripPlan.withinBudget ? "bg-green-600" : "bg-amber-600"} text-white`}>
+                        {tripPlan.withinBudget ? "Within budget" : "Above budget"}
+                      </Badge>
+                    </CardTitle>
+                    <CardDescription>
+                      Limit for your plan: {money(tripPlan.budget.limit)} for {tripPlan.travellers} traveller(s)
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="grid grid-cols-2 md:grid-cols-5 gap-3 text-center">
+                      {(
+                        [
+                          ["Transport", tripPlan.budget.transport],
+                          ["Hotels", tripPlan.budget.hotels],
+                          ["Food", tripPlan.budget.food],
+                          ["Visits", tripPlan.budget.activities],
+                          ["Tickets", tripPlan.budget.tickets],
+                        ] as [string, number][]
+                      ).map(([label, value]) => (
+                        <div key={label} className="rounded-lg border bg-white p-3">
+                          <div className="font-semibold">{money(value)}</div>
+                          <div className="text-xs text-gray-600">{label}</div>
+                        </div>
+                      ))}
+                    </div>
+                    {tripPlan.notes && tripPlan.notes.length > 0 && (
+                      <ul className="mt-4 list-disc pl-5 text-sm text-gray-600 space-y-1">
+                        {tripPlan.notes.map((note) => (
+                          <li key={note}>{note}</li>
+                        ))}
+                      </ul>
+                    )}
+                  </CardContent>
+                </Card>
+              )}
 
               {/* Selected Matches */}
               <Card>
@@ -225,6 +278,9 @@ export default function ResultsPage() {
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-3">
+                    {tripPlan.selectedMatches.length === 0 && (
+                      <p className="text-sm text-gray-600">No match selected: this plan focuses on sightseeing.</p>
+                    )}
                     {tripPlan.selectedMatches.map((match, index) => (
                       <div
                         key={index}
@@ -267,7 +323,10 @@ export default function ResultsPage() {
                               <div className={`font-medium ${activity.type === "match" ? "text-red-700" : ""}`}>
                                 {activity.activity}
                               </div>
-                              <div className="text-sm text-gray-600">{activity.time}</div>
+                              <div className="text-sm text-gray-600">
+                                {activity.time}
+                                {activity.cost > 0 && ` • ${money(activity.cost)}`}
+                              </div>
                             </div>
                             <Badge
                               variant="outline"
@@ -290,9 +349,9 @@ export default function ResultsPage() {
                 <CardHeader>
                   <CardTitle className="flex items-center">
                     <Bot className="w-5 h-5 mr-2 text-blue-600" />
-                    Modify Your Plan
+                    Ask About Your Plan
                   </CardTitle>
-                  <CardDescription>Chat with our AI to adjust your tournament itinerary</CardDescription>
+                  <CardDescription>Questions about budget, hotels or match schedule</CardDescription>
                 </CardHeader>
 
                 <CardContent className="flex-1 flex flex-col">
@@ -304,9 +363,8 @@ export default function ResultsPage() {
                       </div>
                       <div className="flex-1 bg-blue-50 rounded-lg p-3">
                         <p className="text-sm">
-                          Hi! I've created your personalized tournament trip plan around your selected matches. Feel
-                          free to ask me to modify activities, change restaurants, adjust travel times, or explore
-                          different attractions between matches!
+                          Hi! I've built your trip plan around your selected matches. Ask me about the budget, your
+                          hotels or the match schedule.
                         </p>
                       </div>
                     </div>
@@ -341,12 +399,13 @@ export default function ResultsPage() {
                   {/* Input */}
                   <div className="flex space-x-2">
                     <Input
-                      placeholder="Ask me to modify your tournament plan..."
+                      placeholder="Ask about your tournament plan..."
                       value={inputMessage}
                       onChange={(e) => setInputMessage(e.target.value)}
-                      onKeyPress={(e) => e.key === "Enter" && handleSendMessage()}
+                      onKeyDown={(e) => e.key === "Enter" && handleSendMessage()}
+                      disabled={isSending}
                     />
-                    <Button onClick={handleSendMessage} size="sm">
+                    <Button onClick={handleSendMessage} size="sm" disabled={isSending}>
                       <Send className="w-4 h-4" />
                     </Button>
                   </div>
