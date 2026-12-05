@@ -9,6 +9,13 @@ interface AuthContextType {
   isLoading: boolean
 }
 
+// Demo account for the hackathon prototype. This check runs in the browser, so it is not a
+// security mechanism: in the Oracle APEX version, authentication is handled by an APEX
+// authentication scheme (see database/01_schema.sql). Override with NEXT_PUBLIC_DEMO_USER
+// and NEXT_PUBLIC_DEMO_PASSWORD.
+const DEMO_USER = process.env.NEXT_PUBLIC_DEMO_USER || "RafiqTeam"
+const DEMO_PASSWORD = process.env.NEXT_PUBLIC_DEMO_PASSWORD || "RafiqTeam"
+
 const AuthContext = createContext<AuthContextType | undefined>(undefined)
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -25,7 +32,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const login = (username: string, password: string): boolean => {
-    if (username === "RafiqTeam" && password === "RafiqTeam") {
+    if (username === DEMO_USER && password === DEMO_PASSWORD) {
       setIsAuthenticated(true)
       localStorage.setItem("isAuthenticated", "true")
       return true
