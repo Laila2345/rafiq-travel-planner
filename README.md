@@ -1,319 +1,128 @@
-# Rafiq - AI-Powered Travel Planning Platform
+# Rafiq : planificateur de voyage pour les supporters au Maroc
 
-## 🚀 Overview
+Rafiq aide les supporters qui viennent au Maroc pour un tournoi de football à organiser leur séjour autour des matchs qu'ils veulent voir : transport entre les villes hôtes, hôtels, restaurants, visites et budget.
 
-Rafiq is an intelligent travel planning platform that leverages artificial intelligence to generate comprehensive, personalized travel plans based on user preferences. The platform combines the power of specialized AI agents, Large Language Models (LLMs), and real-time web scraping to create detailed itineraries that include activities, accommodations, transportation, and budget optimization.
+Le projet est né lors de l'**Oracle Hackathon CAN 2025**, réalisé en équipe et présenté devant un jury.
 
-## 🎯 Mission
+![Architecture](assets/image.png)
 
-To revolutionize travel planning by providing users with AI-generated, comprehensive travel plans that are tailored to their specific preferences, budget constraints, and travel style - all through an intuitive, user-friendly interface.
+## Fonctionnalités
 
-## 🏗️ System Architecture
+- **Parcours en 5 étapes** : profil du voyage (seul, couple, famille, amis), services souhaités, choix des matchs, plan de budget (minimum, standard, premium), puis plan de voyage.
+- **Plan jour par jour** généré automatiquement : arrivée, trajets entre Casablanca, Rabat et Marrakech, hôtels, repas, visites et matchs, avec le coût de chaque étape.
+- **Optimisation du budget** : si le plan dépasse le budget choisi, l'agent budget descend d'une gamme d'hôtel, puis remplace les visites payantes par des activités gratuites.
+- **Assistant conversationnel** pour poser des questions sur le plan (budget, hôtels, horaires des matchs).
+- **Mode démo** : si l'API n'est pas lancée, le site affiche un plan d'exemple et le signale clairement.
 
-![Rafiq Architecture](./assets/image.png)
+## Architecture
 
-### Architecture Overview
-
-The Rafiq platform follows a modern, microservices-based architecture with the following key components:
-
-#### 1. **User Interface Layer**
-- **Technology**: Oracle APEX
-- **Purpose**: Provides an intuitive web interface for users to input their travel preferences
-- **Features**: 
-  - User preference collection forms
-  - Real-time plan preview
-  - Interactive plan customization
-  - User authentication and session management
-
-#### 2. **Core Processing Engine**
-- **Deployment**: Render (Cloud Platform)
-- **Containerization**: Docker
-- **Components**:
-  - **Agents Orchestrator**: Central intelligence that coordinates all specialized agents
-  - **Specialized Agents**: Four dedicated AI agents working in parallel
-
-#### 3. **Specialized AI Agents**
-
-##### 🎯 Activities Planner Agent
-- **Purpose**: Generates comprehensive activity itineraries
-- **Capabilities**:
-  - Suggests attractions, tours, and experiences
-  - Optimizes activity timing and sequencing
-  - Considers local events and seasonal activities
-  - Balances popular and off-the-beaten-path experiences
-
-##### 💰 Budget Optimizer Agent
-- **Purpose**: Ensures plans fit within user budget constraints
-- **Capabilities**:
-  - Real-time price monitoring
-  - Cost optimization strategies
-  - Alternative recommendations within budget
-  - Expense breakdown and forecasting
-
-##### 🏨 Hotels Finder Agent
-- **Purpose**: Identifies and recommends optimal accommodations
-- **Capabilities**:
-  - Location-based hotel recommendations
-  - Amenity matching with user preferences
-  - Price comparison across platforms
-  - Availability checking and booking integration
-
-##### 🚗 Transportation Agent
-- **Purpose**: Plans optimal transportation solutions
-- **Capabilities**:
-  - Multi-modal transportation planning
-  - Route optimization
-  - Public transit integration
-  - Rental car and ride-sharing recommendations
-
-#### 4. **External Integrations**
-
-##### 🤖 LLM Integration (Groq)
-- **Purpose**: Provides advanced reasoning and content generation
-- **Capabilities**:
-  - Natural language processing of user preferences
-  - Contextual understanding of travel requirements
-  - Intelligent plan generation and optimization
-  - Personalized recommendations
-
-##### 🌐 Web Scraping Engine
-- **Purpose**: Gathers real-time data from multiple sources
-- **Capabilities**:
-  - Price monitoring across booking platforms
-  - Availability checking for accommodations and activities
-  - Real-time information on attractions and events
-  - Weather and seasonal data integration
-
-## 🔄 Workflow
-
-1. **User Input**: User enters preferences through the Oracle APEX interface
-2. **Preference Processing**: User preferences are stored and analyzed
-3. **Agent Orchestration**: The Agents Orchestrator distributes tasks to specialized agents
-4. **Parallel Processing**: All four agents work simultaneously to gather and process information
-5. **LLM Enhancement**: Groq LLM provides intelligent reasoning and optimization
-6. **Data Collection**: Web scraping gathers real-time information
-7. **Plan Generation**: Comprehensive travel plan is assembled and optimized
-8. **User Delivery**: Final plan is presented to the user through the UI
-
-## 🛠️ Technology Stack
-
-### Frontend
-- **Oracle APEX**: User interface and application framework
-- **HTML/CSS/JavaScript**: Custom styling and interactions
-- **Responsive Design**: Mobile-first approach
-
-### Backend
-- **Docker**: Containerization for consistent deployment
-- **Render**: Cloud hosting platform
-- **PL/SQL**: Database logic and business rules
-- **Oracle Database**: Data storage and management
-
-### AI & External Services
-- **Groq**: Large Language Model API
-- **Web Scraping**: Real-time data collection
-- **Specialized Agents**: Custom AI logic for different planning aspects
-
-## 🚀 Getting Started
-
-### Prerequisites
-- Node.js (version 18 or higher)
-- Git
-- Oracle APEX instance (for production deployment)
-- Docker environment (for agents system)
-- Render account for deployment
-- Groq API access
-
-### Installation & Setup
-
-1. **Install pnpm (Package Manager)**
-   ```bash
-   # Install pnpm globally
-   npm install -g pnpm
-   
-   # Verify installation
-   pnpm --version
-   ```
-
-2. **Clone the Repository**
-   ```bash
-   git clone [repository-url]
-   cd rafiq-platform
-   ```
-
-3. **Install Dependencies**
-   ```bash
-   # Install all project dependencies
-   pnpm install
-   
-   # Note: This will resolve dependency conflicts automatically
-   # and install compatible versions of all packages
-   ```
-
-4. **Environment Configuration**
-   ```bash
-   # Create environment file
-   cp .env.example .env.local
-   
-   # Configure your environment variables
-   # Edit .env.local with your API keys and settings
-   ```
-
-5. **Database Setup (For Oracle APEX Integration)**
-   - Import the APEX application into your Oracle APEX instance
-   - Configure authentication schemes
-   - Set up required database objects and tables
-   - Configure connection strings
-
-6. **Deploy Agents System (Optional - for full functionality)**
-   ```bash
-   # Build the agents Docker image
-   docker build -t rafiq-agents .
-   
-   # Run the agents system
-   docker run -d rafiq-agents
-   ```
-
-### Running the Project
-
-1. **Development Mode**
-   ```bash
-   # Start the development server
-   pnpm dev
-   
-   # The application will be available at:
-   # http://localhost:3000
-   ```
-
-2. **Production Build**
-   ```bash
-   # Build the application for production
-   pnpm build
-   
-   # Start the production server
-   pnpm start
-   ```
-
-3. **Additional Commands**
-   ```bash
-   # Run linting
-   pnpm lint
-   
-   # Run type checking
-   pnpm type-check
-   
-   # Clean and reinstall dependencies
-   pnpm clean
-   pnpm install
-   ```
-
-### Project Structure
 ```
-rafiq-platform/
-├── app/                    # Next.js app directory
-│   ├── dashboard/         # Dashboard pages
-│   ├── plan/             # Planning workflow pages
-│   ├── signin/           # Authentication pages
-│   ├── globals.css       # Global styles
-│   ├── layout.tsx        # Root layout
-│   └── page.tsx          # Home page
-├── components/           # Reusable UI components
-│   ├── ui/              # Shadcn/ui components
-│   ├── auth-guard.tsx   # Authentication guard
-│   └── theme-provider.tsx
-├── contexts/            # React contexts
-├── hooks/               # Custom React hooks
-├── lib/                 # Utility functions
-├── public/              # Static assets
-└── styles/              # Additional stylesheets
+┌──────────────────────┐     POST /api/plan      ┌───────────────────────────────────────────┐
+│  Front-end Next.js   │ ──────────────────────▶ │  API FastAPI (backend/)                   │
+│  ou Oracle APEX      │ ◀────────────────────── │                                           │
+└──────────────────────┘      plan JSON          │  Orchestrateur                            │
+           │                                     │   ├─ Agent transport   ┐ exécutés         │
+           ▼                                     │   ├─ Agent hôtels      │ en parallèle     │
+┌──────────────────────┐                         │   ├─ Agent activités   ┘                  │
+│  Oracle Database     │                         │   └─ Agent budget (ajuste le résultat)    │
+│  (database/*.sql)    │                         │                                           │
+└──────────────────────┘                         │  LLM Groq (optionnel) : résumé et chat   │
+                                                 └───────────────────────────────────────────┘
 ```
 
-### Troubleshooting
+| Composant | Rôle |
+|---|---|
+| **Orchestrateur** (`backend/app/orchestrator.py`) | Construit le squelette du séjour (une journée par date, ville du prochain match), lance les agents, assemble le plan. |
+| **Agent transport** | Arrivée, trajets entre villes selon les modes choisis (train, bus, location de voiture), taxis locaux. |
+| **Agent hôtels** | Un hôtel par ville et par séjour, selon la gamme de budget et le nombre de chambres. |
+| **Agent activités** | Visites et repas autour des matchs, en respectant le nombre d'activités par jour. |
+| **Agent budget** | Calcule le total (transport, hôtels, repas, visites, billets) et l'ajuste pour rester dans la limite. |
+| **LLM Groq** | Rédige le résumé du plan et répond dans le chat. **Optionnel** : sans clé API, l'application fonctionne avec des réponses générées par règles. |
 
-#### Common Issues
+## Technologies
 
-1. **Dependency Conflicts**
-   ```bash
-   # If you encounter dependency conflicts, use:
-   pnpm install --force
-   
-   # Or clean and reinstall:
-   pnpm clean
-   pnpm install
-   ```
+- **Front-end** : Next.js 15, React, TypeScript, Tailwind CSS, shadcn/ui
+- **Backend** : Python, FastAPI, Pydantic, Groq (LLM, API compatible OpenAI), pytest
+- **Base de données** : Oracle Database / Oracle APEX (`APEX_WEB_SERVICE` pour appeler l'API)
+- **Déploiement** : Docker, Docker Compose
 
-2. **Port Already in Use**
-   ```bash
-   # Kill process on port 3000 (Windows)
-   netstat -ano | findstr :3000
-   taskkill /PID <PID> /F
-   
-   # Or use a different port
-   pnpm dev --port 3001
-   ```
+## Structure du dépôt
 
-3. **Build Errors**
-   ```bash
-   # Clear Next.js cache
-   pnpm clean
-   rm -rf .next
-   pnpm install
-   pnpm build
-   ```
+```
+app/              Pages Next.js (accueil, connexion, étapes du parcours, résultats)
+components/       Composants d'interface (shadcn/ui) et garde d'authentification
+contexts/         État du voyage et authentification de démo
+lib/api.ts        Client de l'API de planification
+backend/          API FastAPI : orchestrateur, agents, tests
+database/         Scripts Oracle : tables, données de démo, appel de l'API depuis APEX
+Stepbystep.md     Guide de construction de l'application dans Oracle APEX
+```
 
-4. **TypeScript Errors**
-   ```bash
-   # Check TypeScript configuration
-   pnpm type-check
-   
-   # Update TypeScript if needed
-   pnpm update typescript @types/node @types/react
-   ```
+## Lancer le projet
 
-#### Development Tips
+### Avec Docker (le plus simple)
 
-- Use `pnpm dev` for development with hot reload
-- Check the browser console for any runtime errors
-- Use the React Developer Tools extension for debugging
-- Monitor the terminal for build and compilation errors
+```bash
+docker compose up --build
+```
 
-## 📊 Features
+- Site : http://localhost:3000 (compte de démo : `RafiqTeam` / `RafiqTeam`)
+- API : http://localhost:8000/docs (documentation interactive)
 
-### For Users
-- **Personalized Planning**: AI-generated plans based on individual preferences
-- **Real-time Data**: Up-to-date pricing and availability information
-- **Budget Optimization**: Intelligent cost management and alternatives
-- **Comprehensive Coverage**: Activities, accommodations, and transportation
-- **Interactive Customization**: Easy plan modification and refinement
+### Sans Docker
 
-### For Administrators
-- **Agent Monitoring**: Real-time status of all AI agents
-- **Performance Analytics**: System performance and user satisfaction metrics
-- **Configuration Management**: Easy adjustment of agent parameters
-- **Error Handling**: Comprehensive logging and error management
+**API**
 
-## 🔒 Security
+```bash
+cd backend
+python -m venv .venv && source .venv/bin/activate   # Windows : .venv\Scripts\activate
+pip install -r requirements-dev.txt
+cp .env.example .env        # ajouter une clé GROQ_API_KEY (optionnel)
+uvicorn app.main:app --reload
+pytest                      # lancer les tests
+```
 
-- **Authentication**: Secure user authentication through Oracle APEX
-- **Data Protection**: Encrypted data transmission and storage
-- **API Security**: Secure API keys and rate limiting
-- **Session Management**: Secure session handling and timeout
+**Front-end**
 
-## 📈 Performance
+```bash
+pnpm install
+cp .env.example .env.local
+pnpm dev
+```
 
-- **Scalability**: Docker-based deployment for easy scaling
-- **Response Time**: Optimized agent processing for quick plan generation
-- **Reliability**: Redundant systems and error handling
-- **Monitoring**: Real-time performance monitoring and alerting
+### Base de données Oracle APEX
 
-## 🤝 Contributing
+Dans **SQL Workshop → SQL Scripts**, exécuter dans l'ordre :
 
-We welcome contributions to the Rafiq platform! Please see our [Contributing Guidelines](CONTRIBUTING.md) for details on how to submit pull requests, report issues, and contribute to the project.
+1. `database/01_schema.sql` : tables (utilisateurs, matchs, voyages, plans générés)
+2. `database/02_seed_matches.sql` : matchs de démonstration
+3. `database/03_planning_api.sql` : procédure `generate_trip_plan` qui appelle l'API et enregistre le plan
 
-## 📄 License
+## API
 
-This project is licensed under the [MIT License](LICENSE) - see the LICENSE file for details.
+| Méthode | Route | Description |
+|---|---|---|
+| GET | `/health` | État de l'API et mode du LLM (`groq` ou `rules-only`) |
+| GET | `/api/matches` | Liste des matchs |
+| POST | `/api/plan` | Génère un plan à partir des choix de l'utilisateur |
+| POST | `/api/chat` | Répond à une question sur un plan |
 
+## Limites connues
 
----
+- Les matchs, prix d'hôtels, restaurants et activités sont des **données de démonstration** (prix indicatifs en USD), pas des données en temps réel.
+- La connexion du site Next.js est un **compte de démo vérifié dans le navigateur**, pas un vrai système d'authentification.
+- Les vols internationaux vers le Maroc ne sont pas inclus dans le budget.
 
-**Rafiq** - Your AI Travel Companion 🧳✈️
+## Historique du projet
+
+- **Août 2025, Oracle Hackathon CAN 2025** : prototype réalisé en équipe (parcours utilisateur, interface, guide Oracle APEX) et présenté au jury.
+- **Décembre 2026, version 2** : ajout de l'API de planification (orchestrateur et agents), branchement du site sur l'API, scripts Oracle, Docker et tests.
+
+## Équipe
+
+Projet réalisé en équipe lors de l'Oracle Hackathon CAN 2025 :
+
+- **Zakaria El Alaoui** ([@elza02](https://github.com/elza02))
+- **Laila Anflousse** ([@Laila2345](https://github.com/Laila2345))
+
+Dépôt d'origine du prototype : [elza02/APEX_Hackathon_website](https://github.com/elza02/APEX_Hackathon_website)
