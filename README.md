@@ -1,5 +1,7 @@
 # Rafiq : planificateur de voyage pour les supporters au Maroc
 
+[![CI](https://github.com/Laila2345/rafiq-travel-planner/actions/workflows/ci.yml/badge.svg)](https://github.com/Laila2345/rafiq-travel-planner/actions/workflows/ci.yml)
+
 Rafiq aide les supporters qui viennent au Maroc pour un tournoi de football à organiser leur séjour autour des matchs qu'ils veulent voir : transport entre les villes hôtes, hôtels, restaurants, visites et budget.
 
 Le projet est né lors de l'**Oracle Hackathon CAN 2025**, réalisé en équipe et présenté devant un jury.
