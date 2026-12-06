@@ -1,0 +1,69 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  backend:
+    name: API (tests + smoke test)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install -r requirements-dev.txt
+      - name: Unit tests
+        run: pytest -v
+      - name: Start the API and call its endpoints
+        run: |
+          uvicorn app.main:app --port 8000 &
+          sleep 5
+          curl -fsS http://localhost:8000/health
+          curl -fsS http://localhost:8000/api/matches | python -c "import json,sys; d=json.load(sys.stdin); assert len(d)==5; print('matches ok')"
+          curl -fsS -X POST http://localhost:8000/api/plan -H "Content-Type: application/json" \
+            -d '{"status":"couple","duration":"4-7","activitiesPerDay":2,"transportation":["train"],"hotels":true,"restaurants":true,"activities":true,"selectedMatches":["match1","match3"],"selectedBudget":"standard"}' \
+            | python -c "import json,sys; p=json.load(sys.stdin); assert p['itinerary'] and p['budget']['total']>0; print('plan ok:', p['totalBudget'], len(p['itinerary']), 'days')"
+          curl -fsS -X POST http://localhost:8000/api/chat -H "Content-Type: application/json" \
+            -d '{"message":"What is the budget?"}' | python -c "import json,sys; print('chat ok:', json.load(sys.stdin)['reply'][:60])"
+
+  frontend:
+    name: Website (build)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Build
+        run: pnpm build
+
+  docker:
+    name: Docker Compose (end to end)
+    runs-on: ubuntu-latest
+    needs: [backend, frontend]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and start both services
+        run: docker compose up -d --build
+      - name: Check that the API and the website answer
+        run: |
+          for i in $(seq 1 30); do curl -fsS http://localhost:8000/health && break; sleep 2; done
+          for i in $(seq 1 30); do curl -fsS -o /dev/null http://localhost:3000 && echo "website ok" && break; sleep 2; done
+          curl -fsS -o /dev/null http://localhost:3000
+      - name: Logs on failure
+        if: failure()
+        run: docker compose logs
