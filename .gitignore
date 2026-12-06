@@ -25,3 +25,12 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# keep example env files
+!.env.example
+
+# python (backend)
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
